@@ -1,0 +1,67 @@
+// Настройки подключения к базе данных
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Модель Пользователя (User)
+model User {
+  id        Int       @id @default(autoincrement())
+  name      String
+  email     String    @unique
+  password  String
+  avatar    String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  incomes   Income[]
+  expenses  Expense[]
+  budgets   Budget[]
+  goals     Goal[]
+}
+
+// Модель Доходов (Income)
+model Income {
+  id        Int      @id @default(autoincrement())
+  amount    Float
+  category  String
+  source    String
+  note      String?
+  date      DateTime @default(now())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// Модель Расходов (Expense)
+model Expense {
+  id        Int      @id @default(autoincrement())
+  amount    Float
+  category  String
+  note      String?
+  date      DateTime @default(now())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// Модель Бюджетов (Budget)
+model Budget {
+  id       Int    @id @default(autoincrement())
+  category String
+  limit    Float
+  userId   Int
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// Модель Целей (Goal)
+model Goal {
+  id            Int       @id @default(autoincrement())
+  title         String
+  targetAmount  Float
+  currentAmount Float     @default(0)
+  deadline      DateTime?
+  userId        Int
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
